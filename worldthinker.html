@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorldThinkers — लाइव न्यूज़ डेस्क</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e16;
+    --bg-soft:radial-gradient(1200px 600px at 15% -10%, rgba(91,141,239,.14), transparent 60%),
+              radial-gradient(1000px 500px at 100% 0%, rgba(155,140,249,.10), transparent 55%),
+              #0a0e16;
+    --surface:#121826;
+    --surface-2:#171f30;
+    --border:rgba(255,255,255,.08);
+    --border-strong:rgba(255,255,255,.16);
+    --text:#eef1f7;
+    --text-dim:#9aa3b6;
+    --text-faint:#5d6478;
+    --brand:#5b8def;
+    --brand-soft:#8fb0f5;
+    --live:#ff3b5c;
+    --cat-india:#ff9a4a;
+    --cat-india-bg:rgba(255,154,74,.12);
+    --cat-world:#9b8cf9;
+    --cat-world-bg:rgba(155,140,249,.12);
+    --cat-tech:#2dd4bf;
+    --cat-tech-bg:rgba(45,212,191,.12);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg-soft);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:'Mukta',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  a{color:inherit;}
+  ::selection{background:var(--brand);color:#fff;}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
+
+  /* subtle dot-grid texture */
+  body::before{
+    content:'';
+    position:fixed; inset:0;
+    background-image:radial-gradient(rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size:26px 26px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .wrap{max-width:1240px;margin:0 auto;padding:0 22px;position:relative;z-index:1;}
+
+  /* ============ TOP NAV ============ */
+  .nav{
+    position:sticky; top:0; z-index:40;
+    backdrop-filter:blur(14px);
+    background:rgba(10,14,22,.82);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-inner{
+    max-width:1240px;margin:0 auto;padding:14px 22px;
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    font-family:'Manrope',sans-serif;
+    font-weight:800;
+    font-size:19px;
+    letter-spacing:-.01em;
+    color:var(--text);
+    white-space:nowrap;
+    margin-right:4px;
+  }
+  .brand-dot{
+    width:9px;height:9px;border-radius:50%;
+    background:var(--live);
+    box-shadow:0 0 0 0 rgba(255,59,92,.55);
+    animation:pulse 1.8s infinite;
+    flex-shrink:0;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(255,59,92,.55);}
+    70%{box-shadow:0 0 0 9px rgba(255,59,92,0);}
+    100%{box-shadow:0 0 0 0 rgba(255,59,92,0);}
+  }
+  .brand em{font-style:normal;color:var(--brand-soft);}
+
+  .filters{
+    display:flex;gap:8px;flex-wrap:wrap;
+    flex:1;
+    min-width:220px;
+  }
+  .chip{
+    font-family:'Manrope',sans-serif;
+    font-size:13px;font-weight:600;
+    padding:7px 14px;
+    border-radius:999px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    color:var(--text-dim);
+    cursor:pointer;
+    transition:.15s;
+    display:flex;align-items:center;gap:6px;
+    white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--border-strong);color:var(--text);}
+  .chip.active{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .chip .count{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;opacity:.75;
+  }
+  .chip[data-cat="india"].active{background:var(--cat-india);border-color:var(--cat-india);color:#1a1206;}
+  .chip[data-cat="world"].active{background:var(--cat-world);border-color:var(--cat-world);color:#150f2e;}
+  .chip[data-cat="tech"].active{background:var(--cat-tech);border-color:var(--cat-tech);color:#04211d;}
+
+  .nav-right{display:flex;align-items:center;gap:10px;}
+  .search-box{
+    display:flex;align-items:center;gap:7px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:7px 12px;
+    min-width:170px;
+  }
+  .search-box svg{flex-shrink:0;opacity:.6;}
+  .search-box input{
+    background:none;border:none;outline:none;
+    color:var(--text);font-family:'Mukta',sans-serif;font-size:13.5px;
+    width:100%;
+  }
+  .search-box input::placeholder{color:var(--text-faint);}
+  .icon-btn{
+    width:34px;height:34px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:999px;
+    cursor:pointer;
+    color:var(--text-dim);
+    transition:.15s;
+    flex-shrink:0;
+  }
+  .icon-btn:hover{color:var(--text);border-color:var(--border-strong);}
+  .icon-btn.spinning svg{animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ============ MARQUEE ============ */
+  .marquee-wrap{
+    border-bottom:1px solid var(--border);
+    background:var(--surface);
+    overflow:hidden;
+  }
+  .marquee-track{
+    display:flex;white-space:nowrap;
+    animation:scroll-x 38s linear infinite;
+    padding:8px 0;
+  }
+  .marquee-wrap:hover .marquee-track{animation-play-state:paused;}
+  @keyframes scroll-x{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+  .marquee-item{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;
+    color:var(--text-dim);
+    padding:0 26px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .marquee-item .tag{
+    color:var(--live);font-weight:700;font-size:10.5px;
+    letter-spacing:.1em;text-transform:uppercase;
+  }
+
+  /* ============ HERO ============ */
+  .hero{
+    margin:26px 0 30px;
+    border-radius:var(--radius);
+    overflow:hidden;
+    position:relative;
+    min-height:340px;
+    display:flex;align-items:flex-end;
+    background:linear-gradient(135deg, var(--surface-2), var(--surface));
+    border:1px solid var(--border);
+  }
+  .hero-img{
+    position:absolute;inset:0;
+    background-size:cover;background-position:center;
+    filter:brightness(.55) saturate(1.05);
+    transition:transform .6s ease;
+  }
+  .hero:hover .hero-img{transform:scale(1.03);}
+  .hero-fallback{
+    position:absolute;inset:0;
+    background:
+      radial-gradient(600px 300px at 20% 20%, rgba(91,141,239,.35), transparent 60%),
+      radial-gradient(500px 300px at 90% 90%, rgba(155,140,249,.30), transparent 60%),
+      var(--surface-2);
+  }
+  .hero-overlay{
+    position:relative;z-index:2;
+    padding:32px;
+    background:linear-gradient(to top, rgba(6,8,13,.92) 10%, rgba(6,8,13,.35) 65%, transparent);
+    width:100%;
+  }
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:7px;
+    font-family:'Manrope',sans-serif;font-weight:700;font-size:11px;
+    letter-spacing:.1em;text-transform:uppercase;
+    color:var(--live);
+    margin-bottom:14px;
+  }
+  .hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--live);animation:pulse 1.8s infinite;}
+  .hero-title{
+    font-size:clamp(22px,3.6vw,36px);
+    font-weight:700;
+    line-height:1.28;
+    max-width:820px;
+    color:#fff;
+    text-decoration:none;
+    display:block;
+  }
+  .hero-title:hover{color:var(--brand-soft);}
+  .hero-meta{
+    margin-top:14px;
+    display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;color:var(--text-dim);
+  }
+  .cat-pill{
+    font-family:'Manrope',sans-serif;font-weight:700;font-size:10.5px;
+    letter-spacing:.06em;text-transform:uppercase;
+    padding:3px 9px;border-radius:6px;
+  }
+  .cat-pill.india{background:var(--cat-india-bg);color:var(--cat-india);}
+  .cat-pill.world{background:var(--cat-world-bg);color:var(--cat-world);}
+  .cat-pill.tech{background:var(--cat-tech-bg);color:var(--cat-tech);}
+
+  /* ============ SECTION LABEL ============ */
+  .section-label{
+    display:flex;align-items:center;justify-content:space-between;
+    margin:6px 0 16px;
+  }
+  .section-label h2{
+    font-family:'Manrope',sans-serif;
+    font-size:14px;font-weight:700;
+    letter-spacing:.08em;text-transform:uppercase;
+    color:var(--text-dim);
+    margin:0;
+  }
+  .refresh-info{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;color:var(--text-faint);
+  }
+
+  /* ============ CARD GRID ============ */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
+    gap:16px;
+    padding-bottom:50px;
+  }
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-left:3px solid var(--border);
+    border-radius:12px;
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    text-decoration:none;
+    color:var(--text);
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    opacity:0;
+    animation:card-in .45s ease forwards;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .card{animation:none;opacity:1;}
+    .marquee-track,.hero-img,.brand-dot,.hero-badge .dot{animation:none !important;}
+  }
+  @keyframes card-in{
+    from{opacity:0;transform:translateY(10px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+  .card[data-cat="india"]{border-left-color:var(--cat-india);}
+  .card[data-cat="world"]{border-left-color:var(--cat-world);}
+  .card[data-cat="tech"]{border-left-color:var(--cat-tech);}
+  .card:hover{
+    transform:translateY(-3px);
+    border-color:var(--border-strong);
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .card-img{
+    width:100%;height:150px;
+    background-size:cover;background-position:center;
+    background-color:var(--surface-2);
+    position:relative;
+  }
+  .card-img.fallback{
+    display:flex;align-items:center;justify-content:center;
+  }
+  .card-img.fallback[data-cat="india"]{background:linear-gradient(135deg, rgba(255,154,74,.22), rgba(255,154,74,.04));}
+  .card-img.fallback[data-cat="world"]{background:linear-gradient(135deg, rgba(155,140,249,.22), rgba(155,140,249,.04));}
+  .card-img.fallback[data-cat="tech"]{background:linear-gradient(135deg, rgba(45,212,191,.22), rgba(45,212,191,.04));}
+  .card-img.fallback svg{opacity:.35;width:34px;height:34px;}
+  .card-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1;}
+  .card-top{display:flex;align-items:center;gap:8px;}
+  .card-cat{
+    font-family:'Manrope',sans-serif;font-weight:700;font-size:10px;
+    letter-spacing:.07em;text-transform:uppercase;
+  }
+  .card-cat[data-cat="india"]{color:var(--cat-india);}
+  .card-cat[data-cat="world"]{color:var(--cat-world);}
+  .card-cat[data-cat="tech"]{color:var(--cat-tech);}
+  .card-title{
+    font-size:15.5px;font-weight:600;line-height:1.4;
+    color:var(--text);
+  }
+  .card-snippet{
+    font-size:12.5px;color:var(--text-dim);line-height:1.5;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .card-meta{
+    margin-top:auto;padding-top:6px;
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-faint);
+  }
+
+  .skeleton-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .skeleton-img{height:150px;background:var(--surface-2);}
+  .skeleton-lines{padding:14px 16px;display:flex;flex-direction:column;gap:8px;}
+  .skeleton-line{
+    height:11px;border-radius:4px;
+    background:linear-gradient(90deg, var(--surface-2) 25%, #223049 37%, var(--surface-2) 63%);
+    background-size:400% 100%;
+    animation:shimmer 1.4s ease infinite;
+  }
+  @keyframes shimmer{0%{background-position:100% 50%;}100%{background-position:0 50%;}}
+
+  .empty-state{
+    grid-column:1/-1;
+    text-align:center;
+    padding:60px 20px;
+    color:var(--text-faint);
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+  }
+
+  footer{
+    border-top:1px solid var(--border);
+    padding:22px 0 44px;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-faint);
+  }
+  footer a{color:var(--brand-soft);text-decoration:none;}
+
+  @media (max-width:640px){
+    .nav-inner{padding:12px 16px;}
+    .wrap{padding:0 16px;}
+    .hero{min-height:260px;}
+    .hero-overlay{padding:20px;}
+    .grid{grid-template-columns:1fr 1fr;gap:12px;}
+  }
+  @media (max-width:420px){
+    .grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-dot"></span>World<em>Thinkers</em></div>
+    <div class="filters" id="filters">
+      <button class="chip active" data-cat="all">सभी <span class="count" id="count-all">0</span></button>
+      <button class="chip" data-cat="india">भारत <span class="count" id="count-india">0</span></button>
+      <button class="chip" data-cat="world">दुनिया <span class="count" id="count-world">0</span></button>
+      <button class="chip" data-cat="tech">तकनीक <span class="count" id="count-tech">0</span></button>
+    </div>
+    <div class="nav-right">
+      <div class="search-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" placeholder="खोजें...">
+      </div>
+      <button class="icon-btn" id="refreshBtn" title="रिफ्रेश करें">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marqueeTrack">
+    <div class="marquee-item"><span class="tag">लाइव</span>ताज़ा खबरें लोड हो रही हैं…</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="hero" id="hero">
+    <div class="hero-fallback"></div>
+    <div class="hero-overlay">
+      <div class="hero-badge"><span class="dot"></span>ब्रेकिंग</div>
+      <div class="hero-title" id="heroTitle">लोड हो रहा है…</div>
+      <div class="hero-meta" id="heroMeta"></div>
+    </div>
+  </div>
+
+  <div class="section-label">
+    <h2 id="sectionHeading">ताज़ा खबरें</h2>
+    <div class="refresh-info" id="refreshInfo">अपडेट हो रहा है…</div>
+  </div>
+
+  <div class="grid" id="grid">
+    <!-- skeleton / cards injected by JS -->
+  </div>
+
+</div>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;width:100%;">
+    <div>WorldThinkers — हर 10 मिनट में स्वतः अपडेट</div>
+    <div>स्रोत: आज तक · BBC · Al Jazeera · TechCrunch</div>
+  </div>
+</footer>
+
+<script>
+const PROXY = 'https://api.allorigins.win/raw?url=';
+
+const CATEGORY_META = {
+  india: { label: 'भारत', color: '#ff9a4a' },
+  world: { label: 'दुनिया', color: '#9b8cf9' },
+  tech:  { label: 'तकनीक', color: '#2dd4bf' }
+};
+
+const SECTIONS = [
+  { cat: 'india', feeds: [{ name: 'आज तक', url: 'https://www.aajtak.in/rssfeeds/?id=home' }], exclude: /rashiphal|rashifal|\/jokes\//i },
+  { cat: 'world', feeds: [
+      { name: 'BBC World', url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },
+      { name: 'Al Jazeera', url: 'https://www.aljazeera.com/xml/rss/all.xml' }
+    ]},
+  { cat: 'tech', feeds: [{ name: 'TechCrunch', url: 'https://techcrunch.com/feed/' }] }
+];
+
+let allItems = [];
+let currentFilter = 'all';
+let searchQuery = '';
+let nextRefreshAt = Date.now() + 10 * 60 * 1000;
+
+const gridEl = document.getElementById('grid');
+const marqueeTrack = document.getElementById('marqueeTrack');
+const heroEl = document.getElementById('hero');
+const heroTitleEl = document.getElementById('heroTitle');
+const heroMetaEl = document.getElementById('heroMeta');
+const sectionHeading = document.getElementById('sectionHeading');
+const refreshInfo = document.getElementById('refreshInfo');
+const refreshBtn = document.getElementById('refreshBtn');
+const searchInput = document.getElementById('searchInput');
+
+function decodeEntities(str){
+  if(!str) return '';
+  const el = document.createElement('textarea');
+  el.innerHTML = str;
+  return el.value;
+}
+function stripTags(str){
+  if(!str) return '';
+  return str.replace(/<!\[CDATA\[|\]\]>/g,'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+}
+function textOf(node, tag){
+  const t = node.querySelector(tag);
+  return t ? decodeEntities(stripTags(t.textContent)) : '';
+}
+function rawTextOf(node, tag){
+  const t = node.querySelector(tag);
+  return t ? t.textContent : '';
+}
+function extractImage(item, rawXml){
+  const thumb = item.getElementsByTagNameNS('*','thumbnail')[0];
+  if(thumb && thumb.getAttribute('url')) return thumb.getAttribute('url');
+  const contents = item.getElementsByTagNameNS('*','content');
+  for(const c of contents){
+    const type = c.getAttribute('type') || '';
+    const medium = c.getAttribute('medium') || '';
+    if((type.startsWith('image') || medium === 'image') && c.getAttribute('url')) return c.getAttribute('url');
+  }
+  const enclosure = item.querySelector('enclosure');
+  if(enclosure && (enclosure.getAttribute('type')||'').startsWith('image')) return enclosure.getAttribute('url');
+  const encoded = item.getElementsByTagNameNS('*','encoded')[0];
+  const desc = item.querySelector('description');
+  const htmlBlob = (encoded ? encoded.textContent : '') + (desc ? desc.textContent : '');
+  const m = htmlBlob.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if(m) return m[1];
+  return null;
+}
+function timeAgo(dateStr){
+  const then = new Date(dateStr).getTime();
+  if(isNaN(then)) return '';
+  const diffMin = Math.max(0, Math.round((Date.now()-then)/60000));
+  if(diffMin < 1) return 'अभी';
+  if(diffMin < 60) return diffMin + ' मिनट पहले';
+  const diffHr = Math.round(diffMin/60);
+  if(diffHr < 24) return diffHr + ' घंटे पहले';
+  return Math.round(diffHr/24) + ' दिन पहले';
+}
+
+async function fetchFeed(feed, cat){
+  const res = await fetch(PROXY + encodeURIComponent(feed.url));
+  if(!res.ok) throw new Error('bad status');
+  const text = await res.text();
+  const xml = new DOMParser().parseFromString(text, 'text/xml');
+  if(xml.querySelector('parsererror')) throw new Error('parse error');
+  return Array.from(xml.querySelectorAll('item')).map(it => {
+    const title = textOf(it, 'title');
+    const link = rawTextOf(it, 'link').trim();
+    const pubDate = rawTextOf(it, 'pubDate');
+    const snippet = textOf(it, 'description').slice(0, 130);
+    const image = extractImage(it);
+    return { title, link, pubDate, snippet, image, source: feed.name, cat };
+  }).filter(i => i.title && i.link);
+}
+
+function catIcon(){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 4v5"/></svg>';
+}
+
+function renderCard(item, index){
+  const meta = CATEGORY_META[item.cat];
+  const imgBlock = item.image
+    ? `<div class="card-img" style="background-image:url('${item.image}')"></div>`
+    : `<div class="card-img fallback" data-cat="${item.cat}">${catIcon()}</div>`;
+  const a = document.createElement('a');
+  a.href = item.link;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.className = 'card';
+  a.setAttribute('data-cat', item.cat);
+  a.style.animationDelay = (Math.min(index,10) * 0.04) + 's';
+  a.innerHTML = `
+    ${imgBlock}
+    <div class="card-body">
+      <div class="card-top"><span class="card-cat" data-cat="${item.cat}">${meta.label}</span></div>
+      <div class="card-title">${item.title}</div>
+      ${item.snippet ? `<div class="card-snippet">${item.snippet}</div>` : ''}
+      <div class="card-meta"><span>${item.source}</span><span>${timeAgo(item.pubDate)}</span></div>
+    </div>
+  `;
+  return a;
+}
+
+function renderGrid(){
+  let items = allItems.slice(1); // exclude hero item (index 0 of full sorted list)
+  if(currentFilter !== 'all') items = items.filter(i => i.cat === currentFilter);
+  if(searchQuery) items = items.filter(i => i.title.toLowerCase().includes(searchQuery));
+
+  gridEl.innerHTML = '';
+  if(items.length === 0){
+    gridEl.innerHTML = '<div class="empty-state">कोई खबर नहीं मिली — फ़िल्टर बदलें या दोबारा खोजें</div>';
+    return;
+  }
+  items.forEach((item, i) => gridEl.appendChild(renderCard(item, i)));
+
+  sectionHeading.textContent = currentFilter === 'all' ? 'ताज़ा खबरें' : CATEGORY_META[currentFilter].label + ' — ताज़ा खबरें';
+}
+
+function updateCounts(){
+  document.getElementById('count-all').textContent = allItems.length;
+  ['india','world','tech'].forEach(c => {
+    document.getElementById('count-'+c).textContent = allItems.filter(i => i.cat === c).length;
+  });
+}
+
+function renderHero(){
+  const top = allItems[0];
+  if(!top) return;
+  if(top.image){
+    heroEl.querySelector('.hero-fallback').style.display = 'none';
+    let img = heroEl.querySelector('.hero-img');
+    if(!img){
+      img = document.createElement('div');
+      img.className = 'hero-img';
+      heroEl.insertBefore(img, heroEl.firstChild);
+    }
+    img.style.backgroundImage = `url('${top.image}')`;
+  }
+  heroTitleEl.textContent = top.title;
+  heroTitleEl.onclick = () => window.open(top.link, '_blank');
+  heroTitleEl.style.cursor = 'pointer';
+  const meta = CATEGORY_META[top.cat];
+  heroMetaEl.innerHTML = `<span class="cat-pill ${top.cat}">${meta.label}</span><span>${top.source}</span><span>${timeAgo(top.pubDate)}</span>`;
+}
+
+function renderMarquee(){
+  const top5 = allItems.slice(0, 6);
+  if(top5.length === 0) return;
+  const html = top5.map(i => `<div class="marquee-item"><span class="tag">${CATEGORY_META[i.cat].label}</span>${i.title}</div>`).join('');
+  marqueeTrack.innerHTML = html + html;
+}
+
+async function loadAll(){
+  refreshBtn.classList.add('spinning');
+  gridEl.innerHTML = Array.from({length:6}).map(() => `
+    <div class="skeleton-card">
+      <div class="skeleton-img"></div>
+      <div class="skeleton-lines">
+        <div class="skeleton-line" style="width:40%"></div>
+        <div class="skeleton-line" style="width:90%"></div>
+        <div class="skeleton-line" style="width:70%"></div>
+      </div>
+    </div>`).join('');
+
+  const jobs = [];
+  SECTIONS.forEach(section => {
+    section.feeds.forEach(feed => jobs.push({ feed, cat: section.cat, exclude: section.exclude }));
+  });
+
+  const results = await Promise.allSettled(jobs.map(j => fetchFeed(j.feed, j.cat)));
+  let items = [];
+  results.forEach((r, idx) => {
+    if(r.status === 'fulfilled'){
+      let list = r.value;
+      const ex = jobs[idx].exclude;
+      if(ex) list = list.filter(i => !ex.test(i.link) && !ex.test(i.title));
+      items = items.concat(list);
+    }
+  });
+
+  const seen = new Set();
+  items = items.filter(i => {
+    if(seen.has(i.title)) return false;
+    seen.add(i.title);
+    return true;
+  });
+  items.sort((a,b) => new Date(b.pubDate) - new Date(a.pubDate));
+
+  allItems = items;
+  updateCounts();
+  renderHero();
+  renderMarquee();
+  renderGrid();
+
+  nextRefreshAt = Date.now() + 10 * 60 * 1000;
+  refreshBtn.classList.remove('spinning');
+}
+
+document.getElementById('filters').addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if(!chip) return;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  currentFilter = chip.dataset.cat;
+  renderGrid();
+});
+
+searchInput.addEventListener('input', (e) => {
+  searchQuery = e.target.value.trim().toLowerCase();
+  renderGrid();
+});
+
+refreshBtn.addEventListener('click', loadAll);
+
+function tickRefreshInfo(){
+  const remainMs = Math.max(0, nextRefreshAt - Date.now());
+  const m = Math.floor(remainMs / 60000);
+  const s = Math.floor((remainMs % 60000) / 1000);
+  refreshInfo.textContent = `अगला अपडेट: ${m}:${s.toString().padStart(2,'0')}`;
+}
+setInterval(tickRefreshInfo, 1000);
+tickRefreshInfo();
+
+loadAll();
+setInterval(loadAll, 10 * 60 * 1000);
+</script>
+
+</body>
+</html>
